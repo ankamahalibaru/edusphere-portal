@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function isApproved() {
+      return signedIn() && userDoc().status == 'APPROVED';
+    }
+    function hasRole(r) {
+      return isApproved() && userDoc().role == r;
+    }
+    function hasAttr(a) {
+      return isApproved() && a in userDoc().attrs;
+    }
+
+    match /users/{uid} {
+      allow read: if isApproved() && (request.auth.uid == uid || hasRole('staf_admin') || hasRole('pengurus_yayasan_komite'));
+      allow write: if hasRole('staf_admin') && hasAttr('admin_sistem');
+    }
+
+    match /point_reviews/{docId} {
+      allow create: if hasRole('guru') && request.resource.data.status == 'PENDING_REVIEW';
+      allow update: if (hasAttr('wali_kelas') || hasAttr('guru_bk') || hasAttr('wakasek_kesiswaan') || hasAttr('admin_sistem'))
+                    && request.resource.data.status in ['APPROVED', 'ADJUSTED_APPROVED', 'REJECTED', 'NEEDS_INFO'];
+      allow read: if isApproved();
+    }
+
+    match /uks_records/{studentId} {
+      allow read, write: if hasAttr('dokter_uks') || hasAttr('admin_sistem');
+      allow read: if hasRole('wali') && studentId in userDoc().studentIds;
+    }
+
+    match /ledger_entries/{entryId} {
+      allow read: if hasRole('pengurus_yayasan_komite') || hasAttr('bendahara_sekolah') || hasAttr('admin_sistem');
+      allow write: if hasAttr('bendahara_sekolah') || hasAttr('admin_sistem');
+    }
+
+    match /sponsor_campaigns/{campaignId} {
+      allow read: if true;
+      allow write: if hasRole('sponsor_event') && resource.data.ownerUid == request.auth.uid;
+    }
+  }
+}

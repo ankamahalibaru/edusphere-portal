@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduSphere International — Google Sites Super-App Portal</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #18223f;
+      --text: #e8eefc;
+      --muted: #9fb0d4;
+      --accent: #4f8cff;
+      --ok: #19c37d;
+      --warn: #f5b041;
+      --danger: #ff5c77;
+      --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    aside { width: 275px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .brand { font-weight: 700; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(79,140,255,0.18); color: #9fc0ff; border: 1px solid rgba(79,140,255,0.35); display: inline-block; }
+    .pill.ok { background: rgba(25,195,125,0.16); color: #7ef2be; border-color: rgba(25,195,125,0.35); }
+    .pill.warn { background: rgba(245,176,65,0.16); color: #ffd07a; border-color: rgba(245,176,65,0.35); }
+    .pill.danger { background: rgba(255,92,119,0.16); color: #ff9eb0; border-color: rgba(255,92,119,0.35); }
+    label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+    select, input, textarea { width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; }
+    .nav-btn { width: 100%; text-align: left; background: transparent; color: var(--text); border: 1px solid transparent; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+    .nav-btn:hover { background: var(--panel-2); }
+    .nav-btn.active { background: rgba(79,140,255,0.2); border-color: rgba(79,140,255,0.45); font-weight: 600; }
+    main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    header { background: var(--panel); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+    .content { padding: 20px; display: grid; gap: 16px; max-width: 1320px; width: 100%; margin: 0 auto; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h3 { margin: 0 0 10px; font-size: 15px; }
+    .kpi { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    button { background: var(--accent); color: white; border: 0; border-radius: 8px; padding: 8px 12px; font-size: 13px; cursor: pointer; font-weight: 600; }
+    button.secondary { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    button.ok { background: #149e63; }
+    button.danger { background: #d63b57; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .toast { position: fixed; right: 18px; bottom: 18px; background: #1d2c52; border: 1px solid rgba(79,140,255,0.6); padding: 12px 14px; border-radius: 10px; font-size: 13px; z-index: 99; display: none; }
+    .badge-list { display: flex; gap: 6px; flex-wrap: wrap; }
+    .ad-box { border: 1px dashed rgba(255,255,255,0.25); background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px; font-size: 12px; color: var(--muted); }
+    .qr-box { display:inline-block; padding:8px 12px; border-radius:8px; background:#0d1428; border:1px solid var(--border); font-family:monospace; font-size:12px; }
+    @media (max-width: 900px) { body { flex-direction: column; } aside { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); } }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <span>EduSphere Sites</span>
+      <span class="pill ok">Zero-Block</span>
+    </div>
+    <div>
+      <label>Zone / Akun Aktif</label>
+      <select id="accountSelect"></select>
+    </div>
+    <div>
+      <label>Atribusi Aktif (Multi-Scope)</label>
+      <div id="attrChips" class="badge-list"></div>
+    </div>
+    <nav id="navList"></nav>
+    <div class="card" style="padding:10px; margin-top:auto;">
+      <div class="muted">Google Sites Bridge</div>
+      <div style="font-size:12px; margin-top:4px;">Siap di-embed via <code>&lt;iframe&gt;</code> atau Apps Script Web App. Tanpa Add Friend &amp; tanpa Block mandiri.</div>
+      <button class="secondary" style="margin-top:8px; width:100%;" onclick="exportStateJson()">Export State JSON</button>
+      <button class="secondary" style="margin-top:6px; width:100%;" onclick="resetDemo()">Reset Data Demo</button>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <div class="row">
+        <strong id="pageTitle">Dashboard</strong>
+        <span id="accountBadge" class="pill"></span>
+      </div>
+      <div class="row">
+        <label style="margin:0;display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="bridgeToggle" style="width:auto;" onchange="toggleBridge()" />
+          <span>Apps Script Sync</span>
+        </label>
+        <input id="bridgeUrl" style="width:220px;padding:6px 8px;font-size:12px;" placeholder="https://script.google.com/macros/s/.../exec" />
+        <span id="bellStatus" class="pill warn">Bel: 07:00 KBM</span>
+        <button class="secondary" onclick="triggerBell()">Bel &amp; Auto-Post</button>
+        <button class="danger" onclick="triggerSOS()">SOS Darurat</button>
+      </div>
+    </header>
+    <div class="content" id="content"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'edusphere_sites_v1';
+
+    const ACCOUNTS = [
+      { id: 'siswa_1', name: 'Nadia Putri (XII-A)', zone: 'internal', role: 'siswa', attrs: ['anggota_kelas', 'sekretaris_kelas', 'petugas_distribusi_mbg', 'panitia_keagamaan'], classId: 'XII-A', wallet: 125000, barcode: 'QR-STD-001', consentGps: true, allergy: 'Kacang Tanah' },
+      { id: 'guru_1', name: 'Budi Santoso, M.Pd', zone: 'internal', role: 'guru', attrs: ['guru_mapel', 'wali_kelas', 'pembina_bahasa', 'pembina_ekskul'], classId: 'XII-A', wallet: 500000, barcode: 'QR-TCH-010' },
+      { id: 'guru_bk', name: 'Dra. Ratna (BK & Safeguarding)', zone: 'internal', role: 'guru', attrs: ['guru_bk', 'safeguarding_lead'], classId: 'ALL', wallet: 300000, barcode: 'QR-TCH-011' },
+      { id: 'dokter_uks', name: 'dr. Maya Kusuma (UKS)', zone: 'internal', role: 'guru', attrs: ['dokter_uks', 'koordinator_mbg'], classId: 'ALL', wallet: 300000, barcode: 'QR-MED-002' },
+      { id: 'wali_1', name: 'Hendro Wijaya (Wali Nadia)', zone: 'internal', role: 'wali', attrs: ['wali_murid'], studentIds: ['siswa_1'], wallet: 2500000, barcode: 'QR-PRT-101' },
+      { id: 'admin_1', name: 'Admin & Bendahara TU', zone: 'internal', role: 'staf_admin', attrs: ['admin_sistem', 'bendahara_sekolah', 'kepsek_delegate'], wallet: 0, barcode: 'QR-ADM-001' },
+      { id: 'yayasan_1', name: 'Dewan Yayasan & Komite', zone: 'internal', role: 'pengurus_yayasan_komite', attrs: ['read_only_audit'], wallet: 0, barcode: 'QR-YYS-001' },
+      { id: 'gedung_1', name: 'Pak Darto (Sarpras & Kantin)', zone: 'internal', role: 'pengelola_gedung', attrs: ['security_gerbang', 'sanitasi_sampah', 'teknisi_air_listrik', 'petugas_taman', 'merchant_kantin', 'dapur_mbg'], wallet: 0, barcode: 'QR-FAC-001' },
+      { id: 'alumni_1', name: 'Raka Pratama (Alumni 2022)', zone: 'alumni', role: 'alumni', attrs: ['alumni_verified'], wallet: 0, barcode: 'QR-ALM-022' },
+      { id: 'sponsor_1', name: 'PT Nusantara EduTech', zone: 'sponsor', role: 'sponsor_event', attrs: ['sponsor_event:REUNI2026'], wallet: 0, barcode: 'QR-SPN-009' }
+    ];
+
+    const defaultState = () => ({
+      activeAccountId: 'guru_1',
+      activeTab: 'overview',
+      bridgeEnabled: false,
+      bridgeUrl: '',
+      taxRule: { feePct: 2.5, taxPct: 11, effectiveFrom: '2026-01-01' },
+      attendance: {
+        'siswa_1': { name: 'Nadia Putri', entry: 'Hadir (06:52, Device/Face)', exit: 'Belum Pulang', slot1: 'Hadir', slot2: 'Hadir' },
+        'siswa_2': { name: 'Dimas Pratama', entry: 'Hadir (06:55)', exit: 'Belum Pulang', slot1: 'Hadir', slot2: 'UKS / Medical' }
+      },
+      submissions: [
+        { id: 'sub1', student: 'Nadia Putri', subject: 'Bahasa Inggris', title: 'Essay & Speaking Audio', aiScore: 88, aiNote: 'Struktur kuat, pelafalan /θ/ perlu latihan.', finalScore: null, status: 'AI_PRE_GRADED' }
+      ],
+      pointReviews: [
+        { id: 'pt1', teacher: 'Budi Santoso', student: 'Nadia Putri', delta: 10, domain: 'akademik', reason: 'Juara debat antar-kelas', status: 'PENDING_REVIEW' },
+        { id: 'pt2', teacher: 'Budi Santoso', student: 'Dimas Pratama', delta: -15, domain: 'disiplin', reason: 'Terlambat 3x tanpa izin', status: 'PENDING_REVIEW' }
+      ],
+      canteenMenu: [
+        { id: 'm1', name: 'Nasi Ayam Panggang (Non-Kacang)', price: 18000, stock: 25, slot: 'Istirahat 1', allergen: 'Aman Alergi Kacang' },
+        { id: 'm2', name: 'Gado-Gado Spesial', price: 15000, stock: 12, slot: 'Istirahat 2', allergen: 'Mengandung Kacang' },
+        { id: 'm3', name: 'Air Mineral & Jus Jeruk', price: 8000, stock: 40, slot: 'Pulang', allergen: 'Aman' }
+      ],
+      orders: [],
+      sppPatungan: [
+        { id: 'spp1', label: 'SPP Januari 2026 — Nadia', amount: 1500000, type: 'SPP', status: 'UNPAID' },
+        { id: 'pat1', label: 'Patungan Kas Kelas XII-A', amount: 50000, type: 'PATUNGAN', status: 'UNPAID' }
+      ],
+      ledger: [
+        { id: 'l1', bucket: 'REV_ADS_PUBLIC', desc: 'AdSense Portal Berita Publik', gross: 1200000, fee: 0, tax: 0, net: 1200000 },
+        { id: 'l2', bucket: 'REV_SPONSOR_EVENT', desc: 'Sponsor Reuni Alumni 2026', gross: 10000000, fee: 500000, tax: 1100000, net: 8400000 }
+      ],
+      utilities: {
+        trash: 'TPS Terpilah (Organik/Anorganik/B3) — Aman',
+        water: 'Tandon A: 84% | Pompa 06:00–21:00',
+        electric: 'Panel Utama: 412 kW | Lampu Taman: Auto 17:45',
+        garden: 'Taman Selatan: Disiram 06:30 (Adopsi XII-A)',
+        kir: [
+          { room: 'Lab Bahasa 1', item: 'Headset Pro (30 unit)', condition: 'Baik' },
+          { room: 'Ruang XII-A', item: 'LCD Proyektor', condition: 'Rusak Ringan' }
+        ]
+      },
+      uksRecords: [
+        { id: 'u1', student: 'Dimas Pratama', vitals: '37.9°C, SpO2 98%', allergy: 'Asma Ringan', medPlan: 'Inhaler standby di UKS', disposition: 'Observasi UKS' }
+      ],
+      mbg: { portionsNeeded: 340, portionsReady: 340, allergyFlags: 14, status: 'Terdistribusi & Terverifikasi' },
+      gps: { activeWindow: true, zone: 'Safe Zone Kampus', lastCoord: '-6.9271, 107.6200', sosAlert: null },
+      activities: [
+        { name: 'Klub Robotik & AI', schedule: 'Rabu 15:30', attendance: '94%', clearance: 'Verified' },
+        { name: 'Kajian & Tahfidz / Keagamaan', schedule: 'Jumat 07:00', attendance: '97%', clearance: 'Verified' }
+      ],
+      feed: [
+        { id: 'f1', author: 'OSIS & Kelas XII-A', type: 'Narasi Audio + Foto', text: 'Dokumentasi proyek literasi & taman sekolah minggu ini.', scope: 'internal' },
+        { id: 'f2', author: 'PT Nusantara EduTech', type: 'Booth Sponsor Event', text: 'Beasiswa bootcamp AI untuk alumni & finalis lomba.', scope: 'sponsor' }
+      ],
+      polls: [
+        { id: 'v1', title: 'Pemilihan Ketua OSIS 2026/2027', options: { 'Kandidat A (Ardian)': 18, 'Kandidat B (Salsa)': 24 }, votedBy: [] }
+      ],
+      gformSubmissions: [
+        { id: 'gf1', form: 'Angket Minat & Potensi Olimpiade', respondent: 'Nadia Putri', summary: 'Debat, Public Speaking, Riset' }
+      ],
+      auditLogs: [
+        { time: '06:50', actor: 'SYSTEM', action: 'BELL_AUTO_POST', detail: 'Bel masuk berbunyi, slot absen XII-A dibuka.' }
+      ]
+    });
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultState();
+    const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const currentAccount = () => ACCOUNTS.find(a => a.id === state.activeAccountId) || ACCOUNTS[0];
+    const hasAttr = (attr) => currentAccount().attrs.includes(attr);
+
+    async function syncBridge(action, payload) {
+      if (!state.bridgeEnabled || !state.bridgeUrl) return;
+      try {
+        await fetch(state.bridgeUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, actor: currentAccount().name, payload, ts: new Date().toISOString() })
+        });
+      } catch (e) { /* silent fallback */ }
+    }
+
+    function toggleBridge() {
+      state.bridgeEnabled = document.getElementById('bridgeToggle').checked;
+      state.bridgeUrl = document.getElementById('bridgeUrl').value.trim();
+      save();
+      toast(state.bridgeEnabled ? 'Apps Script Sync aktif.' : 'Apps Script Sync nonaktif.');
+    }
+
+    function logAudit(action, detail) {
+      const time = new Date().toTimeString().slice(0,5);
+      state.auditLogs.unshift({ time, actor: currentAccount().name, action, detail });
+      save();
+      syncBridge(action, { detail });
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.style.display = 'none', 2800);
+    }
+
+    const NAVS = [
+      { id: 'overview', label: 'Ringkasan, PPDB & AdSense', zones: ['internal','alumni','sponsor'] },
+      { id: 'attendance', label: 'Absen Multi-Lapis', zones: ['internal'] },
+      { id: 'grading', label: 'Evidence AI & Lab Bahasa', zones: ['internal'] },
+      { id: 'points', label: 'Review Kredit Poin (+ / -)', zones: ['internal'] },
+      { id: 'commerce', label: 'Kantin, SPP & Patungan', zones: ['internal'] },
+      { id: 'ledger', label: 'Keuangan, Pajak & Ledger', zones: ['internal','alumni','sponsor'] },
+      { id: 'facilities', label: 'Gedung, Utilitas & KIR', zones: ['internal'] },
+      { id: 'health_gps', label: 'UKS, MBG & GPS/SOS', zones: ['internal'] },
+      { id: 'social_vote', label: 'Feed, E-Voting & G-Form', zones: ['internal','alumni','sponsor'] },
+      { id: 'audit', label: 'Audit Log & Sites Embed', zones: ['internal'] }
+    ];
+
+    function renderSidebar() {
+      const acc = currentAccount();
+      const sel = document.getElementById('accountSelect');
+      sel.innerHTML = ACCOUNTS.map(a => `<option value="${a.id}" ${a.id===acc.id?'selected':''}>${a.name} [${a.role}]</option>`).join('');
+      sel.onchange = () => {
+        state.activeAccountId = sel.value;
+        const allowed = NAVS.filter(n => n.zones.includes(currentAccount().zone));
+        if (!allowed.some(n => n.id === state.activeTab)) state.activeTab = allowed[0].id;
+        save(); render();
+      };
+
+      document.getElementById('attrChips').innerHTML = acc.attrs.map(x => `<span class="pill">${x}</span>`).join('');
+      document.getElementById('bridgeToggle').checked = !!state.bridgeEnabled;
+      document.getElementById('bridgeUrl').value = state.bridgeUrl || '';
+
+      const nav = document.getElementById('navList');
+      nav.innerHTML = NAVS.filter(n => n.zones.includes(acc.zone)).map(n => `
+        <button class="nav-btn ${state.activeTab===n.id?'active':''}" onclick="setTab('${n.id}')">
+          <span>${n.label}</span>
+          ${n.id==='points' && state.pointReviews.some(p=>p.status==='PENDING_REVIEW') ? `<span class="pill warn">${state.pointReviews.filter(p=>p.status==='PENDING_REVIEW').length}</span>` : ''}
+        </button>
+      `).join('');
+
+      document.getElementById('accountBadge').textContent = `${acc.zone.toUpperCase()} · ${acc.barcode}`;
+    }
+
+    function setTab(t) { state.activeTab = t; save(); render(); }
+    function triggerBell() { document.getElementById('bellStatus').textContent = 'Bel: AUTO-POST AKTIF'; logAudit('BELL_AUTO_POST', 'Pemicu bel & pengumuman kelas terkirim.'); toast('Bel & auto-post terkirim.'); render(); }
+    function triggerSOS() { state.gps.sosAlert = `SOS aktif dari ${currentAccount().name} (${state.gps.lastCoord})`; logAudit('GPS_SOS_ALERT', state.gps.sosAlert); toast('SOS terkirim ke Kesiswaan, Wali Kelas, Security & Wali!'); render(); }
+
+    function renderOverview() {
+      const acc = currentAccount();
+      const totalGross = state.ledger.reduce((s,x)=>s+x.gross,0);
+      const totalTaxFee = state.ledger.reduce((s,x)=>s+x.fee+x.tax,0);
+      return `
+        <div class="grid-4">
+          <div class="card"><div class="muted">Saldo Akun</div><div class="kpi">Rp ${Number(acc.wallet||0).toLocaleString('id-ID')}</div></div>
+          <div class="card"><div class="muted">Poin Menunggu Review</div><div class="kpi">${state.pointReviews.filter(p=>p.status==='PENDING_REVIEW').length}</div></div>
+          <div class="card"><div class="muted">Gross Ledger</div><div class="kpi">Rp ${totalGross.toLocaleString('id-ID')}</div></div>
+          <div class="card"><div class="muted">Biaya Sistem + Pajak</div><div class="kpi">Rp ${totalTaxFee.toLocaleString('id-ID')}</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Portal Publik, PPDB &amp; AdSense (Selektif)</h3>
+            <p class="muted">AdSense hanya ditempatkan di halaman berita publik (bukan dashboard siswa/login).</p>
+            <div class="ad-box">[AdSense Slot — Portal Berita Publik Sekolah · Non-Personalized Safe Mode]</div>
+            <div class="row" style="margin-top:10px;">
+              <span class="qr-box">ID Barcode: ${acc.barcode}</span>
+              <button class="secondary" onclick="simulateAdRevenue()">Simulasi AdSense (+Rp 250.000)</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Kelompok Belajar, Ekskul &amp; Keagamaan</h3>
+            <table>
+              <thead><tr><th>Program</th><th>Jadwal</th><th>Kehadiran</th><th>Status</th></tr></thead>
+              <tbody>
+                ${state.activities.map(a => `<tr><td>${a.name}</td><td>${a.schedule}</td><td>${a.attendance}</td><td><span class="pill ok">${a.clearance}</span></td></tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function simulateAdRevenue() {
+      state.ledger.push({ id: 'ad'+Date.now(), bucket: 'REV_ADS_PUBLIC', desc: 'Rekap AdSense Portal Publik', gross: 250000, fee: 0, tax: 0, net: 250000 });
+      logAudit('ADS_REVENUE', 'Revenue AdSense portal publik Rp 250.000');
+      toast('Revenue AdSense masuk ke ledger terpisah.'); render();
+    }
+
+    function renderAttendance() {
+      const canEntry = hasAttr('sekretaris_kelas') || hasAttr('wali_kelas') || hasAttr('admin_sistem');
+      const canSlot = hasAttr('guru_mapel') || hasAttr('admin_sistem');
+      return `
+        <div class="card">
+          <h3>Absensi Multi-Lapis (Masuk–Pulang, Per Jam &amp; Biometrik)</h3>
+          <table>
+            <thead><tr><th>Siswa</th><th>Masuk–Pulang</th><th>Jam 1</th><th>Jam 2</th><th>Aksi</th></tr></thead>
+            <tbody>
+              ${Object.entries(state.attendance).map(([sid, row]) => `
+                <tr>
+                  <td>${row.name} <div class="muted">${sid}</div></td>
+                  <td>${row.entry} · Pulang: ${row.exit}</td>
+                  <td><span class="pill ok">${row.slot1}</span></td>
+                  <td><span class="pill ${row.slot2.includes('UKS')?'warn':'ok'}">${row.slot2}</span></td>
+                  <td class="row">
+                    <button class="secondary" ${!canEntry?'disabled':''} onclick="markExit('${sid}')">Ceklis Pulang</button>
+                    <button ${!canSlot?'disabled':''} onclick="markSlot('${sid}')">Ceklis Jam Mapel</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    function markExit(sid) { state.attendance[sid].exit = 'Pulang (15:05)'; logAudit('ATT_EXIT', `Pulang ${sid}`); save(); render(); }
+    function markSlot(sid) { state.attendance[sid].slot2 = 'Hadir (Verified)'; logAudit('ATT_SLOT', `Slot 2 ${sid}`); save(); render(); }
+
+    function renderGrading() {
+      const canApprove = hasAttr('guru_mapel') || hasAttr('admin_sistem');
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <h3>Evidence Grading Berbantuan AI (Approval Final Guru)</h3>
+            ${state.submissions.map(s => `
+              <div style="border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:10px;">
+                <strong>${s.student} — ${s.title}</strong> <span class="pill ${s.status==='TEACHER_APPROVED'?'ok':'warn'}">${s.status}</span>
+                <div class="muted">AI Draft Score: ${s.aiScore} · ${s.aiNote}</div>
+                <div class="muted">Nilai Final Guru: ${s.finalScore ?? 'Belum di-approve'}</div>
+                <div class="row" style="margin-top:8px;">
+                  <button class="ok" ${!canApprove?'disabled':''} onclick="approveSubmission('${s.id}')">Approve Nilai Final (90)</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="card">
+            <h3>Lab Bahasa Digital (Speaking &amp; Listening)</h3>
+            <textarea id="speechText" rows="3">Consistency beats a perfect schedule in language practice.</textarea>
+            <div class="row" style="margin-top:8px;"><button onclick="runSpeechLab()">Analisis Ucapan (AI)</button></div>
+            <div id="speechResult" class="muted" style="margin-top:8px;"></div>
+          </div>
+        </div>
+      `;
+    }
+    function approveSubmission(id) { const s = state.submissions.find(x => x.id === id); s.finalScore = 90; s.status = 'TEACHER_APPROVED'; logAudit('GRADE_APPROVED', `Final score ${s.student}: 90`); toast('Nilai final disetujui guru.'); save(); render(); }
+    function runSpeechLab() { document.getElementById('speechResult').textContent = 'Skor Pelafalan: 91/100 · Tempo stabil · Saran: tekankan kata "Consistency".'; logAudit('LANG_LAB', 'Latihan speaking di Lab Bahasa Digital.'); }
+
+    function renderPoints() {
+      const canReview = hasAttr('wali_kelas') || hasAttr('guru_bk') || hasAttr('wakasek_kesiswaan') || hasAttr('admin_sistem');
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <h3>Ajukan Kredit Poin (+ / -)</h3>
+            <select id="ptStudent"><option value="Nadia Putri">Nadia Putri</option><option value="Dimas Pratama">Dimas Pratama</option></select>
+            <div class="row" style="margin-top:8px;">
+              <select id="ptDelta"><option value="5">+5 (Prestasi)</option><option value="-10">-10 (Disiplin)</option></select>
+              <select id="ptDomain"><option value="akademik">akademik</option><option value="disiplin">disiplin</option></select>
+            </div>
+            <input id="ptReason" style="margin-top:8px;" placeholder="Alasan & bukti singkat..." />
+            <button style="margin-top:8px;" onclick="submitPoint()">Kirim ke Antrean Review</button>
+          </div>
+          <div class="card">
+            <h3>Antrean Review Bagian Terkait</h3>
+            <table>
+              <thead><tr><th>Siswa</th><th>Delta</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody>
+                ${state.pointReviews.map(p => `
+                  <tr>
+                    <td>${p.student}<div class="muted">${p.reason}</div></td>
+                    <td><span class="pill ${p.delta>0?'ok':'danger'}">${p.delta>0?'+':''}${p.delta}</span></td>
+                    <td>${p.status}</td>
+                    <td class="row">
+                      <button class="ok" ${!canReview||p.status!=='PENDING_REVIEW'?'disabled':''} onclick="reviewPoint('${p.id}','APPROVED')">ACC</button>
+                      <button class="danger" ${!canReview||p.status!=='PENDING_REVIEW'?'disabled':''} onclick="reviewPoint('${p.id}','REJECTED')">Tolak</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+    function submitPoint() {
+      const delta = Number(document.getElementById('ptDelta').value);
+      state.pointReviews.unshift({ id: 'pt'+Date.now(), teacher: currentAccount().name, student: document.getElementById('ptStudent').value, delta, domain: document.getElementById('ptDomain').value, reason: document.getElementById('ptReason').value || 'Catatan guru', status: 'PENDING_REVIEW' });
+      logAudit('POINT_PROPOSED', `Usulan poin ${delta}`); toast('Usulan poin masuk antrean review.'); save(); render();
+    }
+    function reviewPoint(id, status) { const p = state.pointReviews.find(x => x.id === id); p.status = status; logAudit('POINT_REVIEWED', `${status} untuk ${p.student}`); toast(`Status poin: ${status}`); save(); render(); }
+
+    function renderCommerce() {
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <h3>Marketplace Kantin &amp; Pre-Order Barcode</h3>
+            <table>
+              <thead><tr><th>Menu</th><th>Slot</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead>
+              <tbody>
+                ${state.canteenMenu.map(m => `
+                  <tr>
+                    <td><strong>${m.name}</strong><div class="muted">${m.allergen}</div></td>
+                    <td>${m.slot}</td>
+                    <td>Rp ${m.price.toLocaleString('id-ID')}</td>
+                    <td>${m.stock}</td>
+                    <td><button ${m.stock<=0?'disabled':''} onclick="buyMenu('${m.id}')">Pesan</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>SPP &amp; Patungan Kelas</h3>
+            ${state.sppPatungan.map(item => `
+              <div class="row" style="justify-content:space-between; border-bottom:1px solid var(--border); padding:8px 0;">
+                <div><strong>${item.label}</strong><div class="muted">Rp ${item.amount.toLocaleString('id-ID')} · ${item.status}</div></div>
+                <button class="ok" ${item.status==='PAID'?'disabled':''} onclick="payBill('${item.id}')">Bayar</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function buyMenu(id) {
+      const m = state.canteenMenu.find(x => x.id === id);
+      m.stock -= 1;
+      const fee = Math.round(m.price * state.taxRule.feePct / 100);
+      const tax = Math.round(m.price * state.taxRule.taxPct / 100);
+      state.ledger.push({ id: 'o'+Date.now(), bucket: 'MERCHANT_KANTIN', desc: `Order ${m.name} (${m.slot})`, gross: m.price, fee, tax, net: m.price - fee - tax });
+      logAudit('CANTEEN_ORDER', `Pesan ${m.name}`); toast(`Pesanan ${m.name} tercatat.`); save(); render();
+    }
+    function payBill(id) {
+      const b = state.sppPatungan.find(x => x.id === id);
+      b.status = 'PAID';
+      state.ledger.push({ id: 'b'+Date.now(), bucket: b.type, desc: b.label, gross: b.amount, fee: 0, tax: 0, net: b.amount });
+      logAudit('BILL_PAID', b.label); toast('Pembayaran berhasil.'); save(); render();
+    }
+
+    function renderLedger() {
+      const isAdmin = hasAttr('bendahara_sekolah') || hasAttr('admin_sistem');
+      return `
+        <div class="card">
+          <h3>Konfigurasi Biaya Sistem &amp; Pajak (Snapshot per Transaksi)</h3>
+          <div class="row">
+            <div style="width:160px;"><label>Biaya Sistem (%)</label><input id="feePct" type="number" step="0.5" value="${state.taxRule.feePct}" ${!isAdmin?'disabled':''}/></div>
+            <div style="width:160px;"><label>Pajak (%)</label><input id="taxPct" type="number" step="0.5" value="${state.taxRule.taxPct}" ${!isAdmin?'disabled':''}/></div>
+            <button style="margin-top:18px;" ${!isAdmin?'disabled':''} onclick="saveTaxRule()">Simpan Tarif</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Buku Besar Terpisah (Ledger)</h3>
+          <table>
+            <thead><tr><th>Pos / Bucket</th><th>Keterangan</th><th>Gross</th><th>Fee</th><th>Pajak</th><th>Net</th></tr></thead>
+            <tbody>
+              ${state.ledger.map(l => `
+                <tr><td><span class="pill">${l.bucket}</span></td><td>${l.desc}</td><td>${l.gross.toLocaleString('id-ID')}</td><td>${l.fee.toLocaleString('id-ID')}</td><td>${l.tax.toLocaleString('id-ID')}</td><td><strong>${l.net.toLocaleString('id-ID')}</strong></td></tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+    function saveTaxRule() { state.taxRule.feePct = Number(document.getElementById('feePct').value); state.taxRule.taxPct = Number(document.getElementById('taxPct').value); logAudit('TAX_RULE_UPDATED', `Fee ${state.taxRule.feePct}%, Tax ${state.taxRule.taxPct}%`); toast('Tarif diperbarui.'); save(); render(); }
+
+    function renderFacilities() {
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <h3>Utilitas Gedung &amp; Taman</h3>
+            <p><strong>Sampah:</strong> ${state.utilities.trash}</p>
+            <p><strong>Air:</strong> ${state.utilities.water}</p>
+            <p><strong>Listrik &amp; Lampu:</strong> ${state.utilities.electric}</p>
+            <p><strong>Taman:</strong> ${state.utilities.garden}</p>
+          </div>
+          <div class="card">
+            <h3>KIR (Kartu Inventaris Ruangan)</h3>
+            <table><thead><tr><th>Ruangan</th><th>Aset</th><th>Kondisi</th></tr></thead><tbody>
+              ${state.utilities.kir.map(k => `<tr><td>${k.room}</td><td>${k.item}</td><td><span class="pill ${k.condition==='Baik'?'ok':'warn'}">${k.condition}</span></td></tr>`).join('')}
+            </tbody></table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHealthGps() {
+      const canMed = hasAttr('dokter_uks') || hasAttr('admin_sistem');
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <h3>UKS &amp; Laporan Kesehatan Rinci</h3>
+            ${state.uksRecords.map(u => `
+              <div><strong>${u.student}</strong> · ${u.vitals}<div class="muted">Alergi: ${u.allergy} · MAP: ${u.medPlan} · ${u.disposition}</div></div>
+            `).join('')}
+            <button style="margin-top:10px;" ${!canMed?'disabled':''} onclick="addUksNote()">Tambah Catatan Klinis UKS</button>
+          </div>
+          <div class="card">
+            <h3>MBG &amp; GPS Time-Window / SOS</h3>
+            <p><strong>MBG:</strong> ${state.mbg.portionsReady}/${state.mbg.portionsNeeded} porsi · Alert Alergi: ${state.mbg.allergyFlags} · ${state.mbg.status}</p>
+            <p><strong>GPS:</strong> ${state.gps.lastCoord} (${state.gps.zone})</p>
+            ${state.gps.sosAlert ? `<div class="pill danger">${state.gps.sosAlert}</div>` : `<div class="pill ok">Tidak ada SOS aktif</div>`}
+          </div>
+        </div>
+      `;
+    }
+    function addUksNote() { state.uksRecords.push({ id: 'u'+Date.now(), student: 'Nadia Putri', vitals: '36.7°C, Clear', allergy: 'Kacang Tanah', medPlan: 'PE Clearance Valid', disposition: 'Kembali ke Kelas' }); logAudit('UKS_RECORD', 'Catatan klinis UKS ditambahkan.'); save(); render(); }
+
+    function renderSocialVote() {
+      const acc = currentAccount();
+      const poll = state.polls[0];
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <h3>Beranda Multi-Media &amp; Narasi</h3>
+            ${state.feed.map(f => `<div style="border-bottom:1px solid var(--border); padding:8px 0;"><strong>${f.author}</strong> <span class="pill">${f.type}</span><div>${f.text}</div></div>`).join('')}
+            <input id="feedInput" style="margin-top:8px;" placeholder="Tulis narasi/update (tanpa add/block)..." />
+            <button style="margin-top:8px;" onclick="postFeed()">Posting</button>
+          </div>
+          <div class="card">
+            <h3>E-Voting Kelas &amp; OSIS</h3>
+            <strong>${poll.title}</strong>
+            ${Object.entries(poll.options).map(([opt, cnt]) => `
+              <div class="row" style="justify-content:space-between; margin-top:8px;">
+                <span>${opt} (${cnt} suara)</span>
+                <button class="secondary" ${poll.votedBy.includes(acc.id)?'disabled':''} onclick="vote('${opt}')">Vote</button>
+              </div>
+            `).join('')}
+            <hr style="border-color:var(--border); margin:14px 0;" />
+            <h3>G-Form &amp; Data Potensial</h3>
+            ${state.gformSubmissions.map(g => `<div class="muted">• ${g.form} — ${g.respondent}: ${g.summary}</div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+    function postFeed() {
+      const txt = document.getElementById('feedInput').value.trim(); if (!txt) return;
+      const acc = currentAccount();
+      state.feed.unshift({ id: 'f'+Date.now(), author: acc.name, type: acc.zone==='sponsor'?'Sponsor Event':'Narasi Teks/Audio', text: txt, scope: acc.zone });
+      logAudit('FEED_POST', `Post oleh ${acc.name}`); document.getElementById('feedInput').value = ''; save(); render();
+    }
+    function vote(opt) {
+      const acc = currentAccount(); const poll = state.polls[0];
+      if (poll.votedBy.includes(acc.id)) return;
+      poll.options[opt] += 1; poll.votedBy.push(acc.id);
+      logAudit('VOTE_CAST', `${acc.name} memilih ${opt}`); toast('Suara tersimpan.'); save(); render();
+    }
+
+    function renderAudit() {
+      const embedSnippet = `&lt;iframe src="https://YOUR-HOSTED-PORTAL/index.html" width="100%" height="920" style="border:0;border-radius:12px;" allow="microphone; camera; geolocation"&gt;&lt;/iframe&gt;`;
+      return `
+        <div class="card">
+          <h3>Kode Embed Google Sites</h3>
+          <div class="ad-box">${embedSnippet}</div>
+        </div>
+        <div class="card">
+          <h3>Audit Log Sistem</h3>
+          <table><thead><tr><th>Waktu</th><th>Aktor</th><th>Aksi</th><th>Detail</th></tr></thead><tbody>
+            ${state.auditLogs.map(a => `<tr><td>${a.time}</td><td>${a.actor}</td><td><span class="pill">${a.action}</span></td><td>${a.detail}</td></tr>`).join('')}
+          </tbody></table>
+        </div>
+      `;
+    }
+
+    function exportStateJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'edusphere-state.json'; a.click();
+      URL.revokeObjectURL(url);
+    }
+    function resetDemo() { localStorage.removeItem(STORAGE_KEY); state = defaultState(); render(); toast('Data demo direset.'); }
+
+    function render() {
+      renderSidebar();
+      const map = {
+        overview: ['Ringkasan, PPDB & AdSense', renderOverview],
+        attendance: ['Absensi Multi-Lapis', renderAttendance],
+        grading: ['Evidence AI & Lab Bahasa', renderGrading],
+        points: ['Review Kredit Poin (+ / -)', renderPoints],
+        commerce: ['Marketplace Kantin, SPP & Patungan', renderCommerce],
+        ledger: ['Keuangan, Biaya Sistem & Pajak', renderLedger],
+        facilities: ['Pengelola Gedung, Utilitas & KIR', renderFacilities],
+        health_gps: ['UKS, MBG & GPS/SOS', renderHealthGps],
+        social_vote: ['Feed, E-Voting & G-Form', renderSocialVote],
+        audit: ['Audit Log & Google Sites Embed', renderAudit]
+      };
+      const [title, fn] = map[state.activeTab] || map.overview;
+      document.getElementById('pageTitle').textContent = title;
+      document.getElementById('content').innerHTML = fn();
+    }
+    render();
+  </script>
+</body>
+</html>

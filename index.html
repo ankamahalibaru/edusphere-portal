@@ -19,8 +19,11 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
-    aside { width: 275px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .brand { font-weight: 700; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+    aside { width: 280px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .brand { font-weight: 700; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .logo-img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); background: var(--panel-2); flex-shrink: 0; }
+    .logo-lg { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; border: 1px solid var(--border); background: var(--panel-2); }
     .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(79,140,255,0.18); color: #9fc0ff; border: 1px solid rgba(79,140,255,0.35); display: inline-block; }
     .pill.ok { background: rgba(25,195,125,0.16); color: #7ef2be; border-color: rgba(25,195,125,0.35); }
     .pill.warn { background: rgba(245,176,65,0.16); color: #ffd07a; border-color: rgba(245,176,65,0.35); }
@@ -49,7 +52,7 @@
     .muted { color: var(--muted); font-size: 12px; }
     .toast { position: fixed; right: 18px; bottom: 18px; background: #1d2c52; border: 1px solid rgba(79,140,255,0.6); padding: 12px 14px; border-radius: 10px; font-size: 13px; z-index: 99; display: none; }
     .badge-list { display: flex; gap: 6px; flex-wrap: wrap; }
-    .ad-box { border: 1px dashed rgba(255,255,255,0.25); background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px; font-size: 12px; color: var(--muted); }
+    .ad-box { border: 1px dashed rgba(255,255,255,0.25); background: rgba(255,255,255,0.03); padding: 10px; border-radius: 8px; font-size: 12px; color: var(--muted); word-break: break-all; }
     .qr-box { display:inline-block; padding:8px 12px; border-radius:8px; background:#0d1428; border:1px solid var(--border); font-family:monospace; font-size:12px; }
     @media (max-width: 900px) { body { flex-direction: column; } aside { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); } }
   </style>
@@ -57,7 +60,10 @@
 <body>
   <aside>
     <div class="brand">
-      <span>EduSphere Sites</span>
+      <div class="brand-left">
+        <img id="sidebarLogo" class="logo-img" alt="Logo Sekolah" />
+        <span id="sidebarSchoolName" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">EduSphere Sites</span>
+      </div>
       <span class="pill ok">Zero-Block</span>
     </div>
     <div>
@@ -71,7 +77,7 @@
     <nav id="navList"></nav>
     <div class="card" style="padding:10px; margin-top:auto;">
       <div class="muted">Google Sites Bridge</div>
-      <div style="font-size:12px; margin-top:4px;">Siap di-embed via <code>&lt;iframe&gt;</code> atau Apps Script Web App. Tanpa Add Friend &amp; tanpa Block mandiri.</div>
+      <div style="font-size:12px; margin-top:4px;">Siap di-embed via Full Page Embed. Tanpa Add Friend &amp; tanpa Block mandiri.</div>
       <button class="secondary" style="margin-top:8px; width:100%;" onclick="exportStateJson()">Export State JSON</button>
       <button class="secondary" style="margin-top:6px; width:100%;" onclick="resetDemo()">Reset Data Demo</button>
     </div>
@@ -100,7 +106,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'edusphere_sites_v1';
+    const STORAGE_KEY = 'edusphere_sites_v2';
+    const DEFAULT_LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" rx="20" fill="#1d356b"/><text x="48" y="58" text-anchor="middle" fill="#e8eefc" font-size="32" font-family="sans-serif" font-weight="700">ES</text></svg>');
 
     const ACCOUNTS = [
       { id: 'siswa_1', name: 'Nadia Putri (XII-A)', zone: 'internal', role: 'siswa', attrs: ['anggota_kelas', 'sekretaris_kelas', 'petugas_distribusi_mbg', 'panitia_keagamaan'], classId: 'XII-A', wallet: 125000, barcode: 'QR-STD-001', consentGps: true, allergy: 'Kacang Tanah' },
@@ -116,10 +123,18 @@
     ];
 
     const defaultState = () => ({
-      activeAccountId: 'guru_1',
-      activeTab: 'overview',
+      activeAccountId: 'admin_1',
+      activeTab: 'profile',
       bridgeEnabled: false,
       bridgeUrl: '',
+      schoolProfile: {
+        name: 'EduSphere International School',
+        npsn: '20200001',
+        accreditation: 'A (Internasional)',
+        address: 'Jl. Pendidikan No. 1, Indonesia',
+        contact: 'info@sekolah.sch.id',
+        logoDataUrl: ''
+      },
       taxRule: { feePct: 2.5, taxPct: 11, effectiveFrom: '2026-01-01' },
       attendance: {
         'siswa_1': { name: 'Nadia Putri', entry: 'Hadir (06:52, Device/Face)', exit: 'Belum Pulang', slot1: 'Hadir', slot2: 'Hadir' },
@@ -137,7 +152,6 @@
         { id: 'm2', name: 'Gado-Gado Spesial', price: 15000, stock: 12, slot: 'Istirahat 2', allergen: 'Mengandung Kacang' },
         { id: 'm3', name: 'Air Mineral & Jus Jeruk', price: 8000, stock: 40, slot: 'Pulang', allergen: 'Aman' }
       ],
-      orders: [],
       sppPatungan: [
         { id: 'spp1', label: 'SPP Januari 2026 — Nadia', amount: 1500000, type: 'SPP', status: 'UNPAID' },
         { id: 'pat1', label: 'Patungan Kas Kelas XII-A', amount: 50000, type: 'PATUNGAN', status: 'UNPAID' }
@@ -184,6 +198,7 @@
     const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     const currentAccount = () => ACCOUNTS.find(a => a.id === state.activeAccountId) || ACCOUNTS[0];
     const hasAttr = (attr) => currentAccount().attrs.includes(attr);
+    const canEditSchoolProfile = () => hasAttr('admin_sistem') || hasAttr('bendahara_sekolah');
 
     async function syncBridge(action, payload) {
       if (!state.bridgeEnabled || !state.bridgeUrl) return;
@@ -194,7 +209,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action, actor: currentAccount().name, payload, ts: new Date().toISOString() })
         });
-      } catch (e) { /* silent fallback */ }
+      } catch (e) {}
     }
 
     function toggleBridge() {
@@ -220,6 +235,7 @@
     }
 
     const NAVS = [
+      { id: 'profile', label: 'Profil Sekolah & Logo Admin', zones: ['internal','alumni','sponsor'] },
       { id: 'overview', label: 'Ringkasan, PPDB & AdSense', zones: ['internal','alumni','sponsor'] },
       { id: 'attendance', label: 'Absen Multi-Lapis', zones: ['internal'] },
       { id: 'grading', label: 'Evidence AI & Lab Bahasa', zones: ['internal'] },
@@ -234,6 +250,10 @@
 
     function renderSidebar() {
       const acc = currentAccount();
+      const logoSrc = state.schoolProfile?.logoDataUrl || DEFAULT_LOGO;
+      document.getElementById('sidebarLogo').src = logoSrc;
+      document.getElementById('sidebarSchoolName').textContent = state.schoolProfile?.name || 'EduSphere Sites';
+
       const sel = document.getElementById('accountSelect');
       sel.innerHTML = ACCOUNTS.map(a => `<option value="${a.id}" ${a.id===acc.id?'selected':''}>${a.name} [${a.role}]</option>`).join('');
       sel.onchange = () => {
@@ -261,6 +281,84 @@
     function setTab(t) { state.activeTab = t; save(); render(); }
     function triggerBell() { document.getElementById('bellStatus').textContent = 'Bel: AUTO-POST AKTIF'; logAudit('BELL_AUTO_POST', 'Pemicu bel & pengumuman kelas terkirim.'); toast('Bel & auto-post terkirim.'); render(); }
     function triggerSOS() { state.gps.sosAlert = `SOS aktif dari ${currentAccount().name} (${state.gps.lastCoord})`; logAudit('GPS_SOS_ALERT', state.gps.sosAlert); toast('SOS terkirim ke Kesiswaan, Wali Kelas, Security & Wali!'); render(); }
+
+    function renderProfile() {
+      const p = state.schoolProfile;
+      const canEdit = canEditSchoolProfile();
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <h3>Profil Sekolah &amp; Identitas</h3>
+            <div class="row" style="margin-bottom:12px;">
+              <img class="logo-lg" src="${p.logoDataUrl || DEFAULT_LOGO}" alt="Logo Sekolah" />
+              <div>
+                <strong>${p.name}</strong>
+                <div class="muted">NPSN: ${p.npsn || '-'} · Akreditasi: ${p.accreditation || '-'}</div>
+                <div class="muted">${p.address || '-'}</div>
+                <div class="muted">${p.contact || '-'}</div>
+              </div>
+            </div>
+            <label>Nama Sekolah</label>
+            <input id="spName" value="${p.name}" ${!canEdit?'disabled':''} />
+            <div class="row" style="margin-top:8px;">
+              <div style="flex:1;"><label>NPSN</label><input id="spNpsn" value="${p.npsn}" ${!canEdit?'disabled':''} /></div>
+              <div style="flex:1;"><label>Akreditasi</label><input id="spAcc" value="${p.accreditation}" ${!canEdit?'disabled':''} /></div>
+            </div>
+            <label style="margin-top:8px;">Alamat</label>
+            <input id="spAddr" value="${p.address}" ${!canEdit?'disabled':''} />
+            <label style="margin-top:8px;">Kontak Resmi</label>
+            <input id="spContact" value="${p.contact}" ${!canEdit?'disabled':''} />
+            <div class="row" style="margin-top:10px;">
+              <button class="ok" ${!canEdit?'disabled':''} onclick="saveSchoolProfile()">Simpan Profil Sekolah</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Upload Logo Khusus Akun Admin</h3>
+            <p class="muted">Hanya akun dengan atribusi <code>admin_sistem</code> atau <code>bendahara_sekolah</code> yang dapat mengganti logo di dalam portal (maks. 500 KB).</p>
+            <input type="file" accept="image/png,image/jpeg,image/webp" ${!canEdit?'disabled':''} onchange="handleLogoUpload(event)" />
+            <div class="row" style="margin-top:10px;">
+              <button class="secondary" ${!canEdit?'disabled':''} onclick="resetLogo()">Hapus Logo Custom</button>
+            </div>
+            <div class="ad-box" style="margin-top:12px;">Catatan: Untuk mengganti logo header bawaan Google Sites, tetap lakukan di menu Setelan (gerigi) → Brand images di Google Sites.</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveSchoolProfile() {
+      if (!canEditSchoolProfile()) return toast('Akses ditolak: khusus admin.');
+      state.schoolProfile.name = document.getElementById('spName').value.trim() || 'EduSphere International School';
+      state.schoolProfile.npsn = document.getElementById('spNpsn').value.trim();
+      state.schoolProfile.accreditation = document.getElementById('spAcc').value.trim();
+      state.schoolProfile.address = document.getElementById('spAddr').value.trim();
+      state.schoolProfile.contact = document.getElementById('spContact').value.trim();
+      logAudit('SCHOOL_PROFILE_UPDATED', state.schoolProfile.name);
+      toast('Profil sekolah disimpan.');
+      render();
+    }
+
+    function handleLogoUpload(e) {
+      if (!canEditSchoolProfile()) return toast('Akses ditolak: khusus admin.');
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 512000) return toast('Ukuran logo maksimal 500 KB.');
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.schoolProfile.logoDataUrl = reader.result;
+        logAudit('SCHOOL_LOGO_UPLOADED', file.name);
+        toast('Logo sekolah diperbarui.');
+        render();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetLogo() {
+      if (!canEditSchoolProfile()) return toast('Akses ditolak: khusus admin.');
+      state.schoolProfile.logoDataUrl = '';
+      logAudit('SCHOOL_LOGO_RESET', 'Kembali ke logo default.');
+      toast('Logo dikembalikan ke default.');
+      render();
+    }
 
     function renderOverview() {
       const acc = currentAccount();
@@ -559,10 +657,10 @@
     }
 
     function renderAudit() {
-      const embedSnippet = `&lt;iframe src="https://YOUR-HOSTED-PORTAL/index.html" width="100%" height="920" style="border:0;border-radius:12px;" allow="microphone; camera; geolocation"&gt;&lt;/iframe&gt;`;
+      const embedSnippet = `&lt;iframe src="https://ankamahalibaru.github.io/edusphere-portal/" width="100%" height="920" style="border:0;border-radius:12px;" allow="microphone; camera; geolocation"&gt;&lt;/iframe&gt;`;
       return `
         <div class="card">
-          <h3>Kode Embed Google Sites</h3>
+          <h3>URL &amp; Kode Embed Google Sites</h3>
           <div class="ad-box">${embedSnippet}</div>
         </div>
         <div class="card">
@@ -585,6 +683,7 @@
     function render() {
       renderSidebar();
       const map = {
+        profile: ['Profil Sekolah & Logo Admin', renderProfile],
         overview: ['Ringkasan, PPDB & AdSense', renderOverview],
         attendance: ['Absensi Multi-Lapis', renderAttendance],
         grading: ['Evidence AI & Lab Bahasa', renderGrading],
@@ -596,7 +695,7 @@
         social_vote: ['Feed, E-Voting & G-Form', renderSocialVote],
         audit: ['Audit Log & Google Sites Embed', renderAudit]
       };
-      const [title, fn] = map[state.activeTab] || map.overview;
+      const [title, fn] = map[state.activeTab] || map.profile;
       document.getElementById('pageTitle').textContent = title;
       document.getElementById('content').innerHTML = fn();
     }
